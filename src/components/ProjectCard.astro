@@ -1,0 +1,77 @@
+---
+import { Image } from "astro:assets";
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="project-card group relative border-b border-border py-9 last:border-b-0">
+  <hgroup>
+    <h2 class="font-serif text-[clamp(1.9rem,5vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.025em]">
+      <a
+        class="card-link no-underline transition-colors hover:text-accent focus-visible:text-accent"
+        href={project.href}
+      >
+        {project.name}
+        <span
+          class="ms-1 inline-block font-sans text-[0.7em] font-normal motion-safe:transition-transform motion-safe:group-hover:translate-x-[2px] motion-safe:group-hover:-translate-y-[2px]"
+          aria-hidden="true"
+        >
+          ↗
+        </span>
+      </a>
+    </h2>
+    <p class="mt-2 text-[1.05rem] leading-[1.4] text-text">{project.tagline}</p>
+  </hgroup>
+
+  <p class="mt-4 max-w-[34rem] text-[0.95rem] leading-[1.65] text-muted">
+    {project.description}
+  </p>
+
+  <div class="card-media mt-6 aspect-[16/9] rounded-[0.9rem] border border-border bg-bg p-2">
+    <Image
+      class="block size-full rounded-[0.5rem] object-contain object-top"
+      src={project.image}
+      alt={project.alt}
+      loading="lazy"
+      decoding="async"
+      widths={[640, 960, 1280]}
+      sizes="(max-width: 720px) 100vw, 42rem"
+    />
+  </div>
+</article>
+
+<style>
+  /* The heading is the only link; stretch its hit area over the whole card so
+     the card is one destination without burying the image alt text in the
+     link's accessible name. */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .project-card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+  }
+
+  .card-media img {
+    transition: transform 0.4s ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-card:hover .card-media img {
+      transform: scale(1.015);
+    }
+  }
+</style>

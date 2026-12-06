@@ -1,20 +1,30 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import HomeProjectsPreview from "../components/HomeProjectsPreview.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { projects } from "../data/projects";
 ---
 
 <Layout
   title="Projects - Abdul Kareem"
   description="Selected full-stack applications built by Abdul Kareem with Cloudflare Workers, TanStack Start, React, and modern web technologies."
 >
-  <header class="max-w-[38rem]">
-    <h1 class="mb-3 font-serif text-[clamp(2rem,4.5vw,2.75rem)] leading-[1.15] font-bold">
+  <header class="mb-8 max-w-[36rem]">
+    <h1 class="font-serif text-[clamp(2.25rem,6vw,3rem)] leading-[1.05] font-bold tracking-[-0.03em]">
       Projects
     </h1>
-    <p class="m-0 text-[1.05rem] leading-[1.6] text-muted">
-      Selected products I have designed, built, and shipped.
+    <p class="mt-4 text-[1.05rem] leading-[1.6] text-muted">
+      A few things I've designed, built, and shipped. Each one opens the live
+      app.
     </p>
   </header>
 
-  <HomeProjectsPreview />
+  <section aria-label="Selected projects">
+    <ol class="m-0 list-none border-t border-border p-0" role="list">
+      {projects.map((project) => (
+        <li>
+          <ProjectCard project={project} />
+        </li>
+      ))}
+    </ol>
+  </section>
 </Layout>
