@@ -7,8 +7,6 @@ const labelClass =
   "flex items-center gap-[0.6rem] text-[0.95rem] font-medium [&_svg]:size-[1.1rem] [&_svg]:shrink-0";
 const arrowClass =
   "text-muted transition-[transform,color] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent [&_svg]:size-4";
-const contactRowClass =
-  "group flex items-center justify-between border-b border-border px-[1.1rem] py-[0.85rem] text-text no-underline transition-colors last:border-b-0 hover:bg-[rgba(128,128,128,0.06)] focus-visible:bg-[rgba(128,128,128,0.06)]";
 const linkItemClass =
   "group flex items-center justify-between rounded-lg border border-border px-[1.1rem] py-[0.85rem] text-text no-underline transition-colors hover:border-accent focus-visible:border-accent";
 ---
@@ -22,44 +20,26 @@ const linkItemClass =
       Connect
     </h1>
 
-    <div class="mb-8 flex flex-col overflow-hidden rounded-lg border border-border">
-      <a
-        class={contactRowClass}
-        href="mailto:abdulkareemakn@proton.me"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span class={labelClass}>
-          <RuneIcon name="messaging-mail" size={18} />
-          Email
-        </span>
-        <span class={arrowClass}>
-          <RuneIcon name="arrows-arrow-up-right" size={16} />
-        </span>
-      </a>
-
-      <a
-        class={contactRowClass}
-        href="/pgp.asc"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span class={`${labelClass} items-start`}>
-          <RuneIcon name="identity-lock" size={18} />
-          <span class="flex min-w-0 flex-col gap-[0.2rem]">
-            PGP key
-            <span class="font-mono text-[0.72rem] leading-[1.4] wrap-anywhere text-muted">
-              36D4 7302 992E B464 A582 7601 A942 864C C3B0 172F
-            </span>
-          </span>
-        </span>
-        <span class={arrowClass}>
-          <RuneIcon name="arrows-arrow-up-right" size={16} />
-        </span>
-      </a>
-    </div>
-
     <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 max-[480px]:grid-cols-1">
+      <li>
+        <a
+          class={linkItemClass}
+          href="mailto:abdulkareemakn@proton.me"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span
+            class={`${labelClass} transition-colors group-hover:text-accent group-focus-visible:text-accent`}
+          >
+            <RuneIcon name="messaging-mail" size={18} />
+            Email
+          </span>
+          <span class={arrowClass}>
+            <RuneIcon name="arrows-arrow-up-right" size={16} />
+          </span>
+        </a>
+      </li>
+
       <li>
         <a
           class={linkItemClass}
