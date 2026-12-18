@@ -3,7 +3,7 @@
 ## Stack
 
 - **Framework:** Astro (static site)
-- **Fonts:** Geist Sans + Geist Mono (Fontsource variable packages), Geist Serif (self-hosted), Noto Nastaliq Urdu (Fontsource, Arabic name)
+- **Fonts:** Allo (site sans, via the `allo-font` npm package), Domine (serif, Fontsource variable package), Geist Mono (Fontsource variable package), Noto Nastaliq Urdu (Fontsource, Arabic name)
 - **Base font-size:** 16px (`html { font-size: 16px }`)
 - **Layout:** Centered max-width (56rem), sidebar + content flex row on desktop
 
