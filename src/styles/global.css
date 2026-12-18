@@ -32,7 +32,7 @@
   /* Each colour lists its light and dark form. `light-dark()` resolves them
      against `color-scheme`, so the toggle only has to flip that one property. */
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #222222);
+  --bg: light-dark(#ffffff, #1b1b1a);
   --text: light-dark(#2c232e, #f7f1ff);
   --muted: light-dark(#6b6266, #bab6c0);
   --accent: light-dark(#1a6f5d, #7bd88f);
@@ -48,6 +48,16 @@
   /* 15vw gutters at 1920px, easing down to a small fixed gutter on narrow
      screens. All page content lives in one centered, readable column. */
   --gutter: max(1.5rem, min(15vw, (100vw - 72rem) / 2));
+
+  /* Paper-grain textures for the fixed overlays rendered in Layout.astro. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33,.33,.33,0,0,.33,.33,.33,0,0,.33,.33,.33,0,0,0,0,0,0,1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.25' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33,.33,.33,0,0,.33,.33,.33,0,0,.33,.33,.33,0,0,0,0,0,0,1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+
+  /* Sheet behind the grain: a soft radial wash, near-white by day and a
+     near-flat charcoal by night, anchored on the existing --bg. */
+  --paper-0: light-dark(#ffffff, #1b1b1a);
+  --paper-1: light-dark(#fdfdfd, #161615);
+  --paper-2: light-dark(#fafaf9, #111110);
 }
 
 /* With no explicit choice, `light dark` follows the system preference.
@@ -91,6 +101,12 @@
 
   body {
     background-color: var(--bg);
+    background-image: radial-gradient(
+      circle at 20% 15%,
+      var(--paper-0),
+      var(--paper-1) 45%,
+      var(--paper-2)
+    );
     color: var(--text);
     font-family: var(--font-sans);
     /* Keep fallback/swap text at the same x-height as the web font. */
@@ -105,5 +121,73 @@
   ::selection {
     background-color: var(--accent);
     color: var(--accent-text);
+  }
+}
+
+/* Paper grain. Two fixed noise sheets sit over the page (pointer-events are
+   off): `.paper` multiplies dark fibres into the light palette, `.paper-ink`
+   screens pale flecks over it. On the dark palette the two swap and invert so
+   the same noise reads as light fibres on dark paper. */
+.paper,
+.paper-ink {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+.paper {
+  z-index: 40;
+  background-image: var(--paper-grain);
+  background-size: 220px;
+  opacity: var(--paper-opacity);
+  mix-blend-mode: var(--paper-blend);
+  filter: var(--paper-filter);
+}
+
+.paper-ink {
+  z-index: 41;
+  background-image: var(--paper-fiber);
+  background-size: 420px;
+  opacity: var(--paper-ink-opacity);
+  mix-blend-mode: var(--paper-ink-blend);
+  filter: var(--paper-ink-filter);
+}
+
+:root {
+  --paper-opacity: 0.26;
+  --paper-ink-opacity: 0.14;
+  --paper-blend: multiply;
+  --paper-ink-blend: screen;
+  --paper-filter: brightness(1.1);
+  --paper-ink-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper-opacity: 0.14;
+    --paper-ink-opacity: 0.14;
+    --paper-blend: screen;
+    --paper-ink-blend: multiply;
+    --paper-filter: invert(1) brightness(1.6);
+    --paper-ink-filter: invert(1);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper-opacity: 0.14;
+  --paper-ink-opacity: 0.14;
+  --paper-blend: screen;
+  --paper-ink-blend: multiply;
+  --paper-filter: invert(1) brightness(1.6);
+  --paper-ink-filter: invert(1);
+}
+
+@media print {
+  .paper,
+  .paper-ink {
+    display: none;
   }
 }

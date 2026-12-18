@@ -60,7 +60,7 @@ default, Dark (Filter Spectrum) when the system prefers dark.
 Dark (`prefers-color-scheme: dark`):
 
 ```css
---bg: #222222;
+--bg: #1b1b1a;
 --text: #f7f1ff;
 --muted: #bab6c0;
 --accent: #fc618d;
@@ -71,7 +71,8 @@ Dark (`prefers-color-scheme: dark`):
 Dark mode follows the system preference until Ctrl/Cmd+B toggles it; the choice
 is stored in `localStorage` and applied via `data-theme` on `<html>` before
 first paint. `--gh-level-1..4` is the contribution-graph ramp, built on Monokai
-green. Page hotkeys (h, p, k, b, c) live in `src/components/Topbar.astro`.
+green. Page hotkeys (h, p, k, b, c, and t for the theme) live in
+`src/components/Topbar.astro`; the topbar also has a theme toggle button.
 
 ## Status block
 

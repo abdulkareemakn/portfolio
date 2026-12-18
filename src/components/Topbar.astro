@@ -44,6 +44,35 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
         </a>
       ))}
     </nav>
+
+    <button
+      type="button"
+      class="inline-flex size-9 cursor-pointer items-center justify-center justify-self-end rounded-full text-text opacity-65 transition-[opacity,color] hover:text-accent hover:opacity-100 focus-visible:text-accent focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+      data-theme-toggle
+      aria-label="Toggle theme"
+      aria-keyshortcuts="T"
+      title="Toggle theme (T)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9"></circle>
+        <path
+          d="M12 3a9 9 0 0 0 0 18Z"
+          fill="currentColor"
+          stroke="none"
+        ></path>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -58,6 +87,18 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       : "light";
   }
 
+  function toggleTheme() {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  }
+
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+    button.addEventListener("click", toggleTheme);
+  });
+
   document.addEventListener("keydown", (event) => {
     // Ctrl/Cmd+B toggles the theme; page hotkeys stay modifier-free.
     if (
@@ -68,11 +109,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       event.key.toLowerCase() === "b"
     ) {
       event.preventDefault();
-      const next = currentTheme() === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch {}
+      toggleTheme();
       return;
     }
 
@@ -85,6 +122,12 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
         ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
     )
       return;
+
+    // "t" toggles the theme, mirroring the topbar button.
+    if (event.key.toLowerCase() === "t") {
+      toggleTheme();
+      return;
+    }
 
     const link = document.querySelector<HTMLAnchorElement>(
       `[data-hotkey="${event.key.toLowerCase()}"]`,
