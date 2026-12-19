@@ -2,7 +2,7 @@
 
 Personal portfolio and resume site for Abdul Kareem. Built with Astro as a
 static site, styled with Tailwind CSS v4 over a small token layer, and deployed
-to Cloudflare Workers.
+to Vercel.
 
 ## Pages
 
@@ -21,7 +21,7 @@ to Cloudflare Workers.
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite`
 - **Fonts:** Geist Sans, Geist Mono, Geist Serif, Noto Nastaliq Urdu
 - **Icons:** SimpleIcons and RuneIcons
-- **Deployment:** Cloudflare Workers
+- **Deployment:** Vercel
 
 ## Getting started
 
@@ -36,13 +36,10 @@ pnpm preview   # preview the production build locally
 
 ## Deploy
 
-```sh
-pnpm run deploy   # astro build + cf deploy
-```
-
-The Worker is defined in `cloudflare.config.ts`; `wrangler.config.ts` only
-supplies build settings to the Wrangler bundler that `cf` delegates to for this
-project.
+Vercel builds and deploys the site automatically from GitHub. `vercel.json`
+defines the build command, output directory, and response headers; Vercel Web
+Analytics is wired in through the `Analytics` component in
+`src/layouts/Layout.astro`.
 
 ## Design system
 

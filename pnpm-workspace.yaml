@@ -1,6 +1,5 @@
-# Pre-approve build scripts for the packages C3 itself installs that need
-# them: `workerd` downloads the platform binary and `esbuild` downloads its
-# native binding. Without these, pnpm 11+ aborts the install with
+# Pre-approve build scripts for packages that need them: `esbuild` downloads
+# its native binding. Without these, pnpm 11+ aborts the install with
 # ERR_PNPM_IGNORED_BUILDS.
 #
 # `sharp` ships prebuilt binaries, so its install script is only a global
@@ -13,11 +12,8 @@ packages:
 
 allowBuilds:
   esbuild: true
-  workerd: true
   sharp: false
 minimumReleaseAgeExclude:
-  - miniflare@4.20260708.1
-  - wrangler@4.110.0
   - "@oxfmt/binding-android-arm-eabi@0.80.0"
   - "@oxfmt/binding-android-arm64@0.80.0"
   - "@oxfmt/binding-darwin-arm64@0.80.0"
