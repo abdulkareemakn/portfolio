@@ -84,3 +84,8 @@ Add the secrets before running `pnpm run deploy`; the deploy inherits them from
 the previous Worker version. The refresh token is only used server-side; it is
 never sent to the browser. Without these secrets the widget displays an
 unavailable state.
+
+Spotify requires the app owner's account to have an active Premium subscription
+for these player endpoints. If Spotify returns a 403 subscription error, the
+widget stays unavailable until the subscription is active; status changes can
+take a few hours to propagate through Spotify's API.

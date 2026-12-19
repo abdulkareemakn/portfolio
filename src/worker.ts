@@ -68,14 +68,27 @@ async function recentlyPlayed(env: Env) {
       return formatTrack(playback.item, true);
     }
   } else if (current.status !== 204 && !current.ok) {
-    throw new Error("Spotify playback lookup failed");
+    console.error(
+      "Spotify playback lookup failed:",
+      current.status,
+      await current.text(),
+    );
+    if (current.status !== 403)
+      throw new Error("Spotify playback lookup failed");
   }
 
   const recent = await fetchSpotify(
     "https://api.spotify.com/v1/me/player/recently-played?limit=1",
     token,
   );
-  if (!recent.ok) throw new Error("Spotify history lookup failed");
+  if (!recent.ok) {
+    console.error(
+      "Spotify history lookup failed:",
+      recent.status,
+      await recent.text(),
+    );
+    throw new Error("Spotify history lookup failed");
+  }
   const history = (await recent.json()) as {
     items: { track: SpotifyTrack; played_at: string }[];
   };
@@ -87,13 +100,19 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/spotify") {
-      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-      if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET || !env.SPOTIFY_REFRESH_TOKEN) {
+      if (request.method !== "GET")
+        return json({ error: "Method not allowed" }, 405);
+      if (
+        !env.SPOTIFY_CLIENT_ID ||
+        !env.SPOTIFY_CLIENT_SECRET ||
+        !env.SPOTIFY_REFRESH_TOKEN
+      ) {
         return json({ error: "Spotify is not configured" }, 503);
       }
       try {
         return json(await recentlyPlayed(env));
-      } catch {
+      } catch (error) {
+        console.error("Spotify request failed:", error);
         return json({ error: "Spotify is temporarily unavailable" }, 502);
       }
     }
