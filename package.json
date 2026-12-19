@@ -11,7 +11,6 @@
     "preview": "astro build && astro preview",
     "astro": "astro",
     "deploy": "astro build && cf deploy",
-    "spotify:auth": "node scripts/spotify-auth.mjs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },

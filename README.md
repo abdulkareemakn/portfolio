@@ -40,9 +40,9 @@ pnpm preview   # preview the production build locally
 pnpm run deploy   # astro build + cf deploy
 ```
 
-`cf deploy` preserves the Worker's existing secret bindings. The Worker is
-defined in `cloudflare.config.ts`; `wrangler.config.ts` only supplies build
-settings to the Wrangler bundler that `cf` delegates to for this project.
+The Worker is defined in `cloudflare.config.ts`; `wrangler.config.ts` only
+supplies build settings to the Wrangler bundler that `cf` delegates to for this
+project.
 
 ## Design system
 
@@ -57,35 +57,3 @@ entry point plus the shared design tokens.
   `data-theme="dark"` on `<html>` pins the palette; Ctrl/Cmd+B toggles it and
   the choice is stored in `localStorage`.
 - Base font size is `16px`.
-
-# Spotify listening widget
-
-The homepage widget calls `/api/spotify` on the existing Cloudflare Worker. It
-shows the active track when Spotify reports one, otherwise the most recently
-played track. The Worker needs these encrypted secrets configured in the
-Cloudflare dashboard or with your `cf` workflow:
-
-- `SPOTIFY_CLIENT_ID`
-- `SPOTIFY_CLIENT_SECRET`
-- `SPOTIFY_REFRESH_TOKEN`
-
-Create a Spotify app and authorize your account with the
-`user-read-currently-playing` and `user-read-recently-played` scopes. Exchange
-the authorization code for a refresh token, then store the three values as
-Worker secrets, for example:
-
-```sh
-pnpm exec cf workers secrets update SPOTIFY_CLIENT_ID --worker portfolio
-pnpm exec cf workers secrets update SPOTIFY_CLIENT_SECRET --worker portfolio
-pnpm exec cf workers secrets update SPOTIFY_REFRESH_TOKEN --worker portfolio
-```
-
-Add the secrets before running `pnpm run deploy`; the deploy inherits them from
-the previous Worker version. The refresh token is only used server-side; it is
-never sent to the browser. Without these secrets the widget displays an
-unavailable state.
-
-Spotify requires the app owner's account to have an active Premium subscription
-for these player endpoints. If Spotify returns a 403 subscription error, the
-widget stays unavailable until the subscription is active; status changes can
-take a few hours to propagate through Spotify's API.
