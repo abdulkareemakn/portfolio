@@ -5,16 +5,20 @@ import alloFont from "allo-font/fonts/webfonts/AlloVariable.woff2?url";
 
 interface Props {
   title: string;
+  ogTitle?: string;
   description?: string;
   noindex?: boolean;
   showTopbar?: boolean;
 }
 const {
   title,
-  description = "Software engineer building full-stack applications with TypeScript, Cloudflare Workers, and modern web tech.",
+  ogTitle = title,
+  description = "Abdul Kareem is a software engineering student building full-stack web apps, likes learning new technologies, and contributes to open source.",
   noindex = false,
   showTopbar = true,
 } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL("/og-image.png", Astro.site);
 ---
 
 <!doctype html>
@@ -33,8 +37,9 @@ const {
         }
       } catch {}
     </script>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     <link
       rel="preload"
       href={alloFont}
@@ -47,6 +52,22 @@ const {
     {noindex && <meta name="robots" content="noindex, follow" />}
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Abdul Kareem" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Abdul Kareem — Software engineering student and full-stack web developer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@notabdulkareem" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="Abdul Kareem — Software Engineer, with X and GitHub handles" />
   </head>
   <body class="min-h-screen">
     {showTopbar && <Topbar />}
