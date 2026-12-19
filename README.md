@@ -6,14 +6,14 @@ to Vercel.
 
 ## Pages
 
-| Route       | Description                                 |
-| :---------- | :------------------------------------------ |
-| `/`         | Intro and GitHub contributions              |
-| `/projects` | Selected projects                           |
-| `/kit`      | Directory of daily-use software and tools   |
-| `/resume`   | Print-ready resume (Print / Save as PDF)    |
-| `/connect`  | Link grid to profiles across platforms      |
-| `/404`      | Custom 404 page served by the assets router |
+| Route        | Description                               |
+| :----------- | :---------------------------------------- |
+| `/`          | Intro and GitHub contributions            |
+| `/projects/` | Selected projects                         |
+| `/kit/`      | Directory of daily-use software and tools |
+| `/resume/`   | Print-ready resume (Print / Save as PDF)  |
+| `/connect/`  | Link grid to profiles across platforms    |
+| `/404`       | Custom 404 page served by Vercel          |
 
 ## Stack
 

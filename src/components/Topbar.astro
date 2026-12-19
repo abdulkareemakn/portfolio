@@ -3,18 +3,19 @@ import Logo from "./Logo.astro";
 
 const links = [
   { href: "/", label: "Home", hotkey: "h", external: false },
-  { href: "/projects", label: "Projects", hotkey: "p", external: false },
-  { href: "/kit", label: "Kit", hotkey: "k", external: false },
+  { href: "/projects/", label: "Projects", hotkey: "p", external: false },
+  { href: "/kit/", label: "Kit", hotkey: "k", external: false },
   {
     href: "https://abdulkareem.is-a.dev",
     label: "Blog",
     hotkey: "b",
     external: true,
   },
-  { href: "/connect", label: "Connect", hotkey: "c", external: false },
+  { href: "/connect/", label: "Connect", hotkey: "c", external: false },
 ];
 
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const normalizePath = (path: string) => path.replace(/\/$/, "") || "/";
+const path = normalizePath(Astro.url.pathname);
 ---
 
 <header class="sticky top-0 z-20 bg-bg print:hidden">
@@ -37,7 +38,9 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
           href={href}
           data-hotkey={hotkey}
           aria-keyshortcuts={hotkey.toUpperCase()}
-          aria-current={!external && path === href ? "page" : undefined}
+          aria-current={
+            !external && path === normalizePath(href) ? "page" : undefined
+          }
           {...(external ? { target: "_blank", rel: "noopener" } : {})}
         >
           {label}

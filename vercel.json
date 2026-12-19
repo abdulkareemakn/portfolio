@@ -3,6 +3,8 @@
   "framework": "astro",
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": true,
   "headers": [
     {
       "source": "/pgp.asc",
