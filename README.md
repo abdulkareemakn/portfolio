@@ -53,3 +53,19 @@ entry point plus the shared design tokens.
   `data-theme="dark"` on `<html>` pins the palette; Ctrl/Cmd+B toggles it and
   the choice is stored in `localStorage`.
 - Base font size is `16px`.
+# Spotify listening widget
+
+The homepage widget calls `/api/spotify` on the existing Cloudflare Worker. It
+shows the active track when Spotify reports one, otherwise the most recently
+played track. The Worker needs these encrypted secrets configured in the
+Cloudflare dashboard or with your `cf` workflow:
+
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `SPOTIFY_REFRESH_TOKEN`
+
+Create a Spotify app and authorize your account with the
+`user-read-currently-playing` and `user-read-recently-played` scopes. Exchange
+the authorization code for a refresh token, then store the three values as
+Worker secrets. The refresh token is only used server-side; it is never sent to
+the browser. Without these secrets the widget displays an unavailable state.
