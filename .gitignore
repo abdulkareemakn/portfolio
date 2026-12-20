@@ -4,6 +4,8 @@ dist/
 .astro/
 .claude/
 
+.agents/skills/design-taste-frontend
+
 # dependencies
 node_modules/
 
