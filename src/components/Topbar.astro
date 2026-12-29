@@ -1,4 +1,5 @@
 ---
+import Cat from "./Cat.astro";
 import Logo from "./Logo.astro";
 
 const links = [
@@ -19,9 +20,10 @@ const path = normalizePath(Astro.url.pathname);
 ---
 
 <header class="paper-sheet sticky top-0 z-20 print:hidden">
-  <div class="mx-auto grid w-full max-w-[45rem] grid-cols-1 items-center gap-2 px-6 py-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
+  <Cat />
+  <div class="pointer-events-none mx-auto grid w-full max-w-[45rem] grid-cols-1 items-center gap-2 px-6 py-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
     <a
-      class="inline-flex justify-self-start text-text transition-colors hover:text-accent [&_svg]:size-9"
+      class="pointer-events-auto inline-flex justify-self-start text-text transition-colors hover:text-accent [&_svg]:size-9"
       href="/"
       aria-label="Abdul Kareem"
     >
@@ -29,7 +31,7 @@ const path = normalizePath(Astro.url.pathname);
     </a>
 
     <nav
-      class="flex flex-wrap items-center gap-x-5 gap-y-1 font-sans text-base"
+      class="flex flex-wrap items-center gap-x-5 gap-y-1 font-sans text-base [&>a]:pointer-events-auto"
       aria-label="Primary"
     >
       {links.map(({ href, label, hotkey, external }) => (
@@ -50,7 +52,7 @@ const path = normalizePath(Astro.url.pathname);
 
     <button
       type="button"
-      class="grid size-9 cursor-pointer place-items-center justify-self-end rounded-full text-text opacity-65 transition-[opacity,color] hover:text-accent hover:opacity-100 focus-visible:text-accent focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+      class="pointer-events-auto grid size-9 cursor-pointer place-items-center justify-self-end rounded-full text-text opacity-65 transition-[opacity,color] hover:text-accent hover:opacity-100 focus-visible:text-accent focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11"
       data-theme-toggle
       aria-label="Toggle theme"
       aria-keyshortcuts="T"

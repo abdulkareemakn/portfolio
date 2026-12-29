@@ -1,0 +1,380 @@
+---
+import PixelSprite from "./PixelSprite.astro";
+
+// "b" is fur and "e" an eye. Every pose faces right and stands on the last row.
+const sit = [
+  "................",
+  ".........b...b..",
+  ".........bb.bb..",
+  ".........bbbbb..",
+  ".........bebeb..",
+  "..b......bbbbb..",
+  ".b......bbbbb...",
+  ".b.....bbbbbb...",
+  ".b....bbbbbbb...",
+  ".bb..bbbbbbbb...",
+  "..bbbbbbbbbbb...",
+  "....bbbbbbbbbb..",
+];
+const body = [
+  "................",
+  "..........b...b.",
+  "b.........bb.bb.",
+  "b.........bbbbb.",
+  "b.........bebeb.",
+  ".b........bbbbb.",
+  "..bbbbbbbbbbb...",
+  "...bbbbbbbbbb...",
+  "...bbbbbbbbbb...",
+  "...bbb....bbb...",
+];
+const stride = [...body, "..b.b.....b.b...", ".b...b...b...b.."];
+const pass = [...body, "....bb.....bb...", "....b......b...."];
+const sleep = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "...........b..b.",
+  "....bbbbb..bbbb.",
+  "..bbbbbbbbbbbbb.",
+  ".bbbbbbbbbbbbbb.",
+  "bbbbbbbbbbbbbbb.",
+  ".bbbbbbbbbbbbb..",
+];
+/**
+ * White fur would vanish on a white page, so trace the pose with "o". Adds a
+ * column each side and a row on top; the feet stay flush with the ledge.
+ */
+const outline = (pose: string[]) => {
+  const padded = [
+    ".".repeat(pose[0].length + 2),
+    ...pose.map((row) => `.${row}.`),
+  ];
+  const isCat = (y: number, x: number) => /[be]/.test(padded[y]?.[x] ?? ".");
+  return padded.map((row, y) =>
+    [...row]
+      .map((pixel, x) =>
+        pixel === "." &&
+        (isCat(y - 1, x) ||
+          isCat(y + 1, x) ||
+          isCat(y, x - 1) ||
+          isCat(y, x + 1))
+          ? "o"
+          : pixel,
+      )
+      .join(""),
+  );
+};
+const heart = [".h.h.", "hhhhh", ".hhh.", "..h.."];
+---
+
+<button
+  type="button"
+  class="cat"
+  data-state="sit"
+  aria-label="Pet the cat"
+  hidden
+>
+  <span class="cat-body">
+    <PixelSprite class="pose pose-sit" rows={outline(sit)} size={2} />
+    <PixelSprite class="pose pose-stride" rows={outline(stride)} size={2} />
+    <PixelSprite class="pose pose-pass" rows={outline(pass)} size={2} />
+    <PixelSprite class="pose pose-sleep" rows={outline(sleep)} size={2} />
+  </span>
+  <span class="cat-heart">
+    <PixelSprite rows={heart} size={2} />
+  </span>
+</button>
+<span class="cat-status sr-only" role="status"></span>
+
+<style is:global>
+  .cat {
+    --fur: #ffffff;
+    /* Dark pages already set the white off. */
+    --outline: light-dark(#2c232e, transparent);
+    --eye: #1a6f5d;
+    position: absolute;
+    /* Behind the bar's own links, which stay readable and clickable. */
+    z-index: -1;
+    left: 0;
+    bottom: 0;
+    width: 36px;
+    height: 26px;
+    cursor: pointer;
+  }
+
+  .cat:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .cat .px-b {
+    fill: var(--fur);
+  }
+
+  .cat .px-o {
+    fill: var(--outline);
+  }
+
+  .cat .px-e {
+    fill: var(--eye);
+  }
+
+  .cat .px-h {
+    fill: light-dark(#b83a62, #fc618d);
+  }
+
+  .cat-body {
+    display: block;
+  }
+
+  .cat[data-facing="left"] .cat-body {
+    transform: scaleX(-1);
+  }
+
+  .cat .pose {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .cat[data-state="sit"] .pose-sit,
+  .cat[data-state="pet"] .pose-sit,
+  .cat[data-state="walk"] .pose-stride,
+  .cat[data-state="sleep"] .pose-sleep {
+    visibility: visible;
+  }
+
+  /* Eyes shut while being petted. */
+  .cat[data-state="pet"] .px-e {
+    fill: var(--fur);
+  }
+
+  .cat-heart {
+    position: absolute;
+    left: 13px;
+    bottom: 28px;
+    visibility: hidden;
+  }
+
+  .cat[data-state="pet"] .cat-heart {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cat[data-state="walk"] .pose-stride {
+      animation: cat-step 0.4s step-end infinite;
+    }
+
+    .cat[data-state="walk"] .pose-pass {
+      animation: cat-step 0.4s step-end -0.2s infinite;
+    }
+
+    .cat[data-state="sit"] .px-e {
+      animation: cat-blink 5s step-end infinite;
+    }
+
+    .cat[data-state="pet"] .cat-heart {
+      animation: cat-heart 1.2s ease-out both;
+    }
+  }
+
+  @keyframes cat-step {
+    0% {
+      visibility: visible;
+    }
+    50% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes cat-blink {
+    0% {
+      fill: var(--eye);
+    }
+    96% {
+      fill: var(--fur);
+    }
+  }
+
+  @keyframes cat-heart {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+</style>
+
+<script>
+  const cat = document.querySelector<HTMLElement>(".cat");
+  const status = document.querySelector<HTMLElement>(".cat-status");
+  const bar = cat?.closest<HTMLElement>("header");
+
+  if (cat && status && bar) {
+    const WIDTH = 36;
+    const SPEED = 40; // px per second
+    const NAP_AFTER = 20_000;
+    const PET_FOR = 1200;
+    const STORAGE_KEY = "cat-spot";
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let x = 0;
+    let lastActive = Date.now();
+    let walk: Animation | undefined;
+    let strollTimer: number | undefined;
+    let petTimer: number | undefined;
+
+    const setState = (state: "sit" | "walk" | "sleep" | "pet") => {
+      cat.dataset.state = state;
+    };
+
+    const place = (next: number) => {
+      x = next;
+      cat.style.transform = `translateX(${x}px)`;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, String(x));
+      } catch {}
+    };
+
+    /** Stretches of the ledge with no link or button in front of them. */
+    const freeSpots = () => {
+      const floor = bar.getBoundingClientRect().bottom;
+      const blocked = [...bar.querySelectorAll("a, button:not(.cat)")]
+        .map((element) => element.getBoundingClientRect())
+        .filter((bounds) => bounds.bottom > floor - 26)
+        .sort((a, b) => a.left - b.left);
+
+      const spots: [number, number][] = [];
+      let start = 8;
+      for (const { left, right } of blocked) {
+        if (left - 6 - start >= WIDTH) spots.push([start, left - 6 - WIDTH]);
+        start = Math.max(start, right + 6);
+      }
+      const end = bar.clientWidth - 8;
+      if (end - start >= WIDTH) spots.push([start, end - WIDTH]);
+      return spots;
+    };
+
+    const randomSpot = () => {
+      const spots = freeSpots();
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      return spot && spot[0] + Math.random() * (spot[1] - spot[0]);
+    };
+
+    /** Keeps the cat where it is if that is free, else moves to the nearest gap. */
+    const settle = (wanted: number) => {
+      const options = freeSpots()
+        .map(([from, to]) => Math.min(Math.max(wanted, from), to))
+        .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted));
+      cat.hidden = options.length === 0;
+      if (options.length > 0) place(options[0]);
+    };
+
+    const stopWalking = () => {
+      if (!walk) return;
+      const here =
+        cat.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+      walk.cancel();
+      walk = undefined;
+      place(here);
+    };
+
+    const stroll = () => {
+      const target = randomSpot();
+      if (target === undefined || Math.abs(target - x) < WIDTH) return;
+      cat.dataset.facing = target < x ? "left" : "right";
+      setState("walk");
+      const current = cat.animate(
+        [
+          { transform: `translateX(${x}px)` },
+          { transform: `translateX(${target}px)` },
+        ],
+        { duration: (Math.abs(target - x) / SPEED) * 1000, fill: "forwards" },
+      );
+      walk = current;
+      current.onfinish = () => {
+        place(target);
+        current.cancel();
+        walk = undefined;
+        setState("sit");
+      };
+    };
+
+    const scheduleNext = () => {
+      clearTimeout(strollTimer);
+      if (still.matches) return;
+      strollTimer = window.setTimeout(
+        () => {
+          const state = cat.dataset.state;
+          if (state === "sit" || state === "sleep") {
+            if (Date.now() - lastActive > NAP_AFTER) setState("sleep");
+            else if (!cat.matches(":hover, :focus-visible")) stroll();
+          }
+          scheduleNext();
+        },
+        9000 + Math.random() * 9000,
+      );
+    };
+
+    const wake = () => {
+      if (cat.dataset.state === "sleep") setState("sit");
+    };
+
+    cat.addEventListener("pointerenter", wake);
+    cat.addEventListener("focus", wake);
+    cat.addEventListener("click", () => {
+      stopWalking();
+      setState("pet");
+      status.textContent = "Purr.";
+      clearTimeout(petTimer);
+      petTimer = window.setTimeout(() => {
+        setState("sit");
+        status.textContent = "";
+      }, PET_FOR);
+    });
+
+    for (const type of ["pointermove", "pointerdown", "keydown", "scroll"]) {
+      window.addEventListener(type, () => (lastActive = Date.now()), {
+        passive: true,
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      const walking = Boolean(walk);
+      stopWalking();
+      settle(x);
+      if (walking) setState("sit");
+    });
+    still.addEventListener("change", () => {
+      if (still.matches) {
+        stopWalking();
+        settle(x);
+        setState("sit");
+      }
+      scheduleNext();
+    });
+
+    // The gaps depend on the width of the nav text, so wait for the font.
+    document.fonts.ready.then(() => {
+      let saved = NaN;
+      try {
+        saved = parseFloat(sessionStorage.getItem(STORAGE_KEY) ?? "");
+      } catch {}
+      const toggle = bar.querySelector("[data-theme-toggle]");
+      const home = (toggle?.getBoundingClientRect().left ?? 0) - WIDTH - 12;
+      settle(Number.isNaN(saved) ? home : saved);
+      scheduleNext();
+    });
+  }
+</script>

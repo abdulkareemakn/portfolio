@@ -1,0 +1,37 @@
+---
+/**
+ * Draws a sprite from rows of characters. "." is transparent; any other
+ * character becomes a `px-<char>` class, coloured by the parent component.
+ */
+interface Props {
+  rows: string[];
+  size: number;
+  class?: string;
+}
+
+const { rows, size, class: className } = Astro.props;
+const columns = Math.max(...rows.map((row) => row.length));
+
+// One rect per horizontal run keeps the markup small.
+const runs = rows.flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((match) => ({
+    x: match.index,
+    y,
+    width: match[0].length,
+    tone: match[1],
+  })),
+);
+---
+
+<svg
+  class={className}
+  width={columns * size}
+  height={rows.length * size}
+  viewBox={`0 0 ${columns} ${rows.length}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {runs.map(({ x, y, width, tone }) => (
+    <rect class={`px-${tone}`} x={x} y={y} width={width} height="1" />
+  ))}
+</svg>
