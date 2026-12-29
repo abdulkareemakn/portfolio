@@ -14,9 +14,7 @@ export const KIND_LABELS: Record<ActivityItem["kind"], string> = {
   closed: "Closed pull request",
 };
 
-// Commits far outnumber pull requests, so each kind has its own places.
-const PULLS = 2;
-const COMMITS = 3;
+const LIMIT = 5;
 
 const search = async (path: string) => {
   const response = await fetch(`https://api.github.com/search/${path}`, {
@@ -30,48 +28,35 @@ const search = async (path: string) => {
 const byNewest = (a: ActivityItem, b: ActivityItem) =>
   Date.parse(b.date) - Date.parse(a.date);
 
-/** The newest item from each repository, so one busy repo can't fill the list. */
-const newestPerRepo = (items: ActivityItem[], limit: number) =>
-  items
-    .sort(byNewest)
-    .filter(
-      (item, index) =>
-        items.findIndex(({ repo }) => repo === item.repo) === index,
-    )
-    .slice(0, limit);
-
+/** The newest public commits and pull requests, whatever repository they are in. */
 export async function fetchActivity(username: string): Promise<ActivityItem[]> {
   const query = `author:${username}+is:public`;
   const [pulls, commits] = await Promise.all([
     search(`issues?q=${query}+type:pr&sort=updated&order=desc&per_page=50`),
     search(
-      `commits?q=${query}+merge:false&sort=author-date&order=desc&per_page=50`,
+      `commits?q=${query}+merge:false&sort=author-date&order=desc&per_page=${LIMIT}`,
     ),
   ]);
 
   return [
-    ...newestPerRepo(
-      pulls.map((pull) => ({
-        kind: pull.pull_request.merged_at ? "merged" : pull.state,
-        title: pull.title,
-        url: pull.html_url,
-        repo: pull.repository_url.split("/repos/")[1],
-        // When it reached the state its icon shows.
-        date: pull.pull_request.merged_at ?? pull.closed_at ?? pull.created_at,
-      })),
-      PULLS,
-    ),
-    ...newestPerRepo(
-      commits.map((item) => ({
-        kind: "commit" as const,
-        title: item.commit.message.split("\n")[0],
-        url: item.html_url,
-        repo: item.repository.full_name,
-        date: item.commit.author.date,
-      })),
-      COMMITS,
-    ),
-  ].sort(byNewest);
+    ...pulls.map((pull) => ({
+      kind: pull.pull_request.merged_at ? "merged" : pull.state,
+      title: pull.title,
+      url: pull.html_url,
+      repo: pull.repository_url.split("/repos/")[1],
+      // When it reached the state its icon shows.
+      date: pull.pull_request.merged_at ?? pull.closed_at ?? pull.created_at,
+    })),
+    ...commits.map((item) => ({
+      kind: "commit" as const,
+      title: item.commit.message.split("\n")[0],
+      url: item.html_url,
+      repo: item.repository.full_name,
+      date: item.commit.author.date,
+    })),
+  ]
+    .sort(byNewest)
+    .slice(0, LIMIT);
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
