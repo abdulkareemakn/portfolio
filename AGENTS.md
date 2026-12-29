@@ -78,6 +78,11 @@ green. Page hotkeys (h, p, k, b, c, and t for the theme) live in
 
 Avatar (3rem circle, `background: var(--border)`) + inline status text (no list bullets). Uses `flex-start` alignment.
 
+## Personality pieces
+
+- `scripts/og.mjs` generates `public/og-image.png`. Run `pnpm og` after editing,
+  then bump `?v=` on `ogImageUrl` in the layout.
+
 ## Development
 
 ```sh

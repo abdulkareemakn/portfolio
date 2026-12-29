@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro build && astro preview",
     "astro": "astro",
+    "og": "node scripts/og.mjs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },

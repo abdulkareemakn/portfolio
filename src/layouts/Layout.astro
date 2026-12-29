@@ -22,7 +22,10 @@ const {
   showTopbar = true,
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImageUrl = new URL("/og-image.png", Astro.site);
+// Social sites cache by URL: bump `v` whenever the image changes.
+const ogImageUrl = new URL("/og-image.png?v=2", Astro.site);
+const ogImageAlt =
+  "Abdul Kareem, Software Engineer, beside a chess knight drawn in GitHub contribution squares";
 ---
 
 <!doctype html>
@@ -65,19 +68,13 @@ const ogImageUrl = new URL("/og-image.png", Astro.site);
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Abdul Kareem — Software engineering student and full-stack web developer"
-    />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@notabdulkareem" />
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta
-      name="twitter:image:alt"
-      content="Abdul Kareem — Software Engineer, with X and GitHub handles"
-    />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <Analytics />
     <SpeedInsights />
   </head>

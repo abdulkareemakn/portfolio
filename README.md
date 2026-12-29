@@ -32,6 +32,7 @@ pnpm install   # install dependencies
 pnpm dev       # local dev server at localhost:4321
 pnpm build     # output static site to ./dist/
 pnpm preview   # preview the production build locally
+pnpm og        # regenerate public/og-image.png (needs Chromium)
 ```
 
 ## Deploy
