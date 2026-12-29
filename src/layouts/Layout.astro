@@ -12,7 +12,6 @@ interface Props {
   description?: string;
   noindex?: boolean;
   canonical?: boolean;
-  showTopbar?: boolean;
 }
 const {
   title,
@@ -20,7 +19,6 @@ const {
   description = "Abdul Kareem is a software engineering student building full-stack web apps, likes learning new technologies, and contributes to open source.",
   noindex = false,
   canonical = true,
-  showTopbar = true,
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 // Social sites cache by URL: bump `v` whenever the image changes.
@@ -80,15 +78,10 @@ const ogImageAlt =
     <SpeedInsights />
   </head>
   <body class="min-h-screen">
-    {showTopbar && <Topbar />}
+    <Topbar />
     <div class="paper" aria-hidden="true"></div>
     <div class="paper-ink" aria-hidden="true"></div>
-    <main
-      class:list={[
-        "px-[var(--gutter)] pb-24 print:p-0",
-        showTopbar ? "pt-8" : "pt-28",
-      ]}
-    >
+    <main class="px-[var(--gutter)] pt-8 pb-24 print:p-0">
       <div class="mx-auto w-full max-w-[42rem] print:max-w-none">
         <slot />
       </div>

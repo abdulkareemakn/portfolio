@@ -1,0 +1,124 @@
+---
+import PixelSprite from "./PixelSprite.astro";
+
+// h hat, s skin, k eyes, g shirt, t trousers and shoes.
+const legs = [
+  ".....ttttt.....",
+  ".....ttttt.....",
+  ".....tt.tt.....",
+  ".....tt.tt.....",
+  ".....tt.tt.....",
+  ".....tt.tt.....",
+  "....ttt.ttt....",
+];
+const waiting = [
+  "...............",
+  "...............",
+  ".....hhhhh.....",
+  ".....hhhhh.....",
+  "...hhhhhhhhh...",
+  ".....sssss.....",
+  ".....sksks.....",
+  ".....sssss.....",
+  "......sss......",
+  "...ggggggggg...",
+  "..ggggggggggg..",
+  "..gg.ggggg.gg..",
+  "..gg.ggggg.gg..",
+  "..ss.ggggg.ss..",
+  ...legs,
+];
+const out = [
+  "............s..",
+  "............s..",
+  ".....hhhhh..ss.",
+  ".....hhhhh.sss.",
+  "...hhhhhhhhhss.",
+  ".....sssss..gg.",
+  ".....sksks..gg.",
+  ".....sssss..gg.",
+  "......sss..ggg.",
+  "...gggggggggg..",
+  "..ggggggggggg..",
+  "..gg.ggggg.....",
+  "..gg.ggggg.....",
+  "..ss.ggggg.....",
+  ...legs,
+];
+---
+
+<div
+  class="umpire"
+  role="img"
+  aria-label="A cricket umpire raising a finger to give the batter out"
+>
+  <PixelSprite class="umpire-out" rows={out} size={6} />
+  <PixelSprite class="umpire-waiting" rows={waiting} size={6} />
+</div>
+
+<style is:global>
+  .umpire {
+    position: relative;
+    aspect-ratio: 15 / 21;
+  }
+
+  .umpire svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .umpire-waiting {
+    visibility: hidden;
+  }
+
+  .umpire .px-h {
+    fill: light-dark(#cfc4be, #f7f1ff);
+  }
+
+  .umpire .px-s {
+    fill: #b57b52;
+  }
+
+  .umpire .px-k {
+    fill: #222222;
+  }
+
+  .umpire .px-g {
+    fill: var(--accent);
+  }
+
+  .umpire .px-t {
+    fill: light-dark(#2c232e, #77737a);
+  }
+
+  /* A moment's thought, then the finger goes up. */
+  @media (prefers-reduced-motion: no-preference) {
+    .umpire-waiting {
+      animation: umpire-waiting 1.2s step-end both;
+    }
+
+    .umpire-out {
+      animation: umpire-out 1.2s step-end both;
+    }
+  }
+
+  @keyframes umpire-waiting {
+    from {
+      visibility: visible;
+    }
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes umpire-out {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+</style>

@@ -1,6 +1,23 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Umpire from "../components/Umpire.astro";
 import { RuneIcon } from "runeicons-astro";
+
+// "404" in contribution squares: "." is an empty day, 1-4 the green ramp.
+const BOARD = [
+  "...................",
+  ".4...3..344..4...4.",
+  ".3...4.4...4.4...3.",
+  ".4...4.3...4.2...4.",
+  ".44344.4...3.44434.",
+  ".....4.4...4.....4.",
+  ".....2.4...4.....3.",
+  ".....4..434......4.",
+  "...................",
+];
+const FILLS = ["fill-gh-0", "fill-gh-1", "fill-gh-2", "fill-gh-3", "fill-gh-4"];
+const STEP = 14;
+const CELL = 11;
 ---
 
 <Layout
@@ -8,22 +25,76 @@ import { RuneIcon } from "runeicons-astro";
   description="The page you're looking for can't be found."
   noindex={true}
   canonical={false}
-  showTopbar={false}
 >
-  <div class="flex min-h-[55vh] flex-col items-center justify-center text-center">
-    <h1 class="mb-6 font-serif text-[clamp(2rem,5vw,2.5rem)] leading-none font-bold">
-      404
-    </h1>
-    <p class="mb-6 font-mono text-[1.15rem] text-muted">NullPointerException</p>
-    <p class="mb-9 text-xl text-text">
-      The page you're looking for can't be found.
-    </p>
-    <a
-      href="/"
-      class="inline-flex items-center gap-2 text-[1.1rem] text-text underline decoration-muted underline-offset-4 transition-[color,text-decoration-color] hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent [&_svg]:size-[1.15rem] [&_svg]:shrink-0"
+  <div class="flex items-end gap-[4%]">
+    <svg
+      class="h-auto min-w-0 flex-1"
+      viewBox={`0 0 ${BOARD[0].length * STEP - (STEP - CELL)} ${BOARD.length * STEP - (STEP - CELL)}`}
+      role="img"
+      aria-label="404"
     >
-      <RuneIcon name="tools-house" size={18} />
-      Back Home
-    </a>
+      {BOARD.flatMap((row, y) =>
+        [...row].map((level, x) => (
+          <rect
+            class={FILLS[Number(level) || 0]}
+            x={x * STEP}
+            y={y * STEP}
+            width={CELL}
+            height={CELL}
+            rx="2"
+          />
+        )),
+      )}
+    </svg>
+    <div class="w-[22%] shrink-0">
+      <Umpire />
+    </div>
   </div>
+
+  <h1 class="mt-10 mb-3 font-serif text-[clamp(2rem,5vw,2.5rem)] leading-[1.1] font-bold">
+    Out for a duck
+  </h1>
+  <p class="mb-8 text-[1.15rem] leading-[1.6] text-text">
+    There's no page at this address. It may have moved, or the link has a typo.
+  </p>
+
+  <table class="mb-10 w-full border-collapse border-y border-border text-left">
+    <thead class="text-[0.875rem] text-muted">
+      <tr class="border-b border-border">
+        <th class="py-2 pe-4 font-normal">Batter</th>
+        <th class="py-2 pe-4 font-normal">Dismissal</th>
+        <th class="py-2 text-right font-normal">Runs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="py-3 pe-4 font-mono text-[0.95rem] wrap-anywhere" data-path>
+          this page
+        </td>
+        <td class="py-3 pe-4 whitespace-nowrap">b 404</td>
+        <td class="py-3 text-right font-semibold tabular-nums">0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a
+    href="/"
+    class="inline-flex items-center gap-2 text-[1.1rem] text-text underline decoration-muted underline-offset-4 transition-[color,text-decoration-color] hover:text-accent hover:decoration-accent focus-visible:text-accent focus-visible:decoration-accent [&_svg]:size-[1.15rem] [&_svg]:shrink-0"
+  >
+    <RuneIcon name="tools-house" size={18} />
+    Back Home
+  </a>
 </Layout>
+
+<script>
+  const cell = document.querySelector("[data-path]");
+  if (cell) {
+    let path = location.pathname;
+    try {
+      path = decodeURI(path);
+    } catch {
+      // A malformed address is shown as it was typed.
+    }
+    cell.textContent = path;
+  }
+</script>
