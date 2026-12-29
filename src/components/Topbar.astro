@@ -18,7 +18,7 @@ const normalizePath = (path: string) => path.replace(/\/$/, "") || "/";
 const path = normalizePath(Astro.url.pathname);
 ---
 
-<header class="sticky top-0 z-20 bg-bg print:hidden">
+<header class="paper-sheet sticky top-0 z-20 print:hidden">
   <div class="mx-auto grid w-full max-w-[45rem] grid-cols-1 items-center gap-2 px-6 py-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
     <a
       class="inline-flex justify-self-start text-text transition-colors hover:text-accent [&_svg]:size-9"
