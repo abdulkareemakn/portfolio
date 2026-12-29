@@ -8,7 +8,7 @@ to Vercel.
 
 | Route        | Description                               |
 | :----------- | :---------------------------------------- |
-| `/`          | Intro and GitHub contributions            |
+| `/`          | Intro, GitHub contributions and activity  |
 | `/projects/` | Selected projects                         |
 | `/kit/`      | Directory of daily-use software and tools |
 | `/resume/`   | Print-ready resume (Print / Save as PDF)  |

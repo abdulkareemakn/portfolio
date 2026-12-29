@@ -1,0 +1,51 @@
+---
+import {
+  formatDate,
+  KIND_LABELS,
+  repoName,
+  type ActivityItem,
+} from "../lib/github";
+
+interface Props {
+  /** Left out for the blank row the browser script copies. */
+  item?: ActivityItem;
+}
+
+const { item } = Astro.props;
+---
+
+<li
+  class="group relative grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border py-3 leading-[1.4] sm:grid-cols-[1.25rem_minmax(0,1fr)_9rem_6.5rem]"
+  data-kind={item?.kind}
+>
+  <svg
+    class="size-[1.15rem] fill-none stroke-muted stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[kind=merged]:stroke-[light-dark(#5b4596,#948ae3)] group-data-[kind=open]:stroke-accent"
+    aria-hidden="true"
+  >
+    <use href={item && `#gh-${item.kind}`}></use>
+  </svg>
+  <a
+    class="truncate text-text no-underline group-hover:text-accent after:absolute after:inset-0 focus-visible:text-accent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
+    href={item?.url}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span class="sr-only" data-label>
+      {item && `${KIND_LABELS[item.kind]}: `}
+    </span>
+    <span data-title>{item?.title}</span>
+  </a>
+  <span
+    class="truncate text-[0.875rem] text-muted max-sm:col-start-2 max-sm:row-start-2"
+    data-repo
+  >
+    {item && repoName(item.repo)}
+  </span>
+  {/* A static "2 days ago" would go stale, so the browser swaps it in. */}
+  <time
+    class="text-right text-[0.875rem] whitespace-nowrap text-muted max-sm:col-start-3 max-sm:row-start-1"
+    datetime={item?.date}
+  >
+    {item && formatDate(item.date)}
+  </time>
+</li>

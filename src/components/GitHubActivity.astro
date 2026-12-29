@@ -1,0 +1,129 @@
+---
+import ActivityRow from "./ActivityRow.astro";
+import { fetchActivity, type ActivityItem } from "../lib/github";
+
+interface Props {
+  username: string;
+}
+
+const { username } = Astro.props;
+
+let activity: ActivityItem[] = [];
+try {
+  activity = await fetchActivity(username);
+} catch {
+  // Rate limited or offline at build time: the browser fills the list instead.
+}
+---
+
+<section
+  class="gh-activity mt-12"
+  data-username={username}
+  hidden={activity.length === 0}
+>
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="gh-commit" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M3 12h6M15 12h6"></path>
+    </symbol>
+    <symbol id="gh-open" viewBox="0 0 24 24">
+      <circle cx="18" cy="18" r="3"></circle>
+      <circle cx="6" cy="6" r="3"></circle>
+      <path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"></path>
+    </symbol>
+    <symbol id="gh-merged" viewBox="0 0 24 24">
+      <circle cx="18" cy="18" r="3"></circle>
+      <circle cx="6" cy="6" r="3"></circle>
+      <path d="M6 21V9a9 9 0 0 0 9 9"></path>
+    </symbol>
+    <symbol id="gh-closed" viewBox="0 0 24 24">
+      <circle cx="18" cy="18" r="3"></circle>
+      <circle cx="6" cy="6" r="3"></circle>
+      <path d="M18 11v4M6 9v12M15 3l6 6M21 3l-6 6"></path>
+    </symbol>
+  </svg>
+
+  <h2 class="mb-3 font-serif text-xl font-semibold">Recent activity</h2>
+  <ul class="m-0 list-none border-t border-border p-0">
+    {activity.map((item) => (
+      <ActivityRow item={item} />
+    ))}
+  </ul>
+  <template>
+    <ActivityRow />
+  </template>
+</section>
+
+<script>
+  import {
+    fetchActivity,
+    formatAgo,
+    KIND_LABELS,
+    repoName,
+    type ActivityItem,
+  } from "../lib/github";
+
+  // The built HTML is only as fresh as the last deploy, so refresh it here.
+  // Cached per tab to stay clear of GitHub's anonymous rate limit.
+  const CACHE_KEY = "gh-recent-activity";
+  const CACHE_MS = 10 * 60 * 1000;
+
+  async function load(username: string): Promise<ActivityItem[]> {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? "null");
+      if (cached && Date.now() - cached.at < CACHE_MS) return cached.activity;
+    } catch {}
+
+    const activity = await fetchActivity(username);
+    try {
+      sessionStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({ at: Date.now(), activity }),
+      );
+    } catch {}
+    return activity;
+  }
+
+  const section = document.querySelector<HTMLElement>(".gh-activity");
+  const list = section?.querySelector("ul");
+  const template = section?.querySelector("template");
+  const username = section?.dataset.username;
+
+  if (section && list && template && username) {
+    const showAges = () => {
+      for (const time of list.querySelectorAll("time")) {
+        time.textContent = formatAgo(time.dateTime);
+      }
+    };
+    showAges();
+    // Keep counting in a tab left open, and catch up when it is shown again.
+    setInterval(showAges, 60_000);
+    document.addEventListener("visibilitychange", showAges);
+
+    load(username)
+      .then((activity) => {
+        if (activity.length === 0) return;
+        list.replaceChildren(
+          ...activity.map((item) => {
+            const row = template.content.cloneNode(true) as DocumentFragment;
+            const set = (name: string, text: string) => {
+              row.querySelector(`[data-${name}]`)!.textContent = text;
+            };
+            row.querySelector("li")!.dataset.kind = item.kind;
+            row.querySelector("use")!.setAttribute("href", `#gh-${item.kind}`);
+            row.querySelector("a")!.href = item.url;
+            set("label", `${KIND_LABELS[item.kind]}: `);
+            set("title", item.title);
+            set("repo", repoName(item.repo));
+            row.querySelector("time")!.dateTime = item.date;
+            return row;
+          }),
+        );
+        showAges();
+        section.hidden = false;
+      })
+      .catch(() => {
+        // Keep whatever was rendered at build time.
+      });
+  }
+</script>
