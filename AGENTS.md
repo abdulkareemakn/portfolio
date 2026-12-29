@@ -80,6 +80,8 @@ Avatar (3rem circle, `background: var(--border)`) + inline status text (no list 
 
 ## Personality pieces
 
+- `LinkPreviews.astro` (in the layout) shows a hover card on any link whose href
+  is in `src/data/previews.ts`. Opt out with `data-no-preview` on an ancestor.
 - `GitHubActivity.astro` renders at build time and refreshes in the browser.
 - `scripts/og.mjs` generates `public/og-image.png`. Run `pnpm og` after editing,
   then bump `?v=` on `ogImageUrl` in the layout.

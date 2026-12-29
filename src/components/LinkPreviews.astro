@@ -1,0 +1,184 @@
+---
+import { Image } from "astro:assets";
+import { getPreviews } from "../data/previews";
+
+const previews = await getPreviews();
+---
+
+{previews.map((preview) => (
+  <template data-preview-for={preview.href}>
+    {preview.image && (
+      <Image
+        class="mb-3 block h-auto w-full rounded-md border border-border"
+        src={preview.image}
+        alt=""
+        width={640}
+      />
+    )}
+    <div class="flex items-center gap-3">
+      {preview.avatar && (
+        <img
+          class="size-10 shrink-0 rounded-full"
+          src={preview.avatar}
+          alt=""
+          width="40"
+          height="40"
+        />
+      )}
+      <p class="m-0 font-serif text-base leading-[1.3] font-semibold wrap-anywhere">
+        {preview.title}
+      </p>
+    </div>
+    {preview.text && <p class="mt-2 mb-0 text-muted">{preview.text}</p>}
+    {preview.stats && (
+      <dl class="mt-3 mb-0 flex gap-6">
+        {preview.stats.map(({ label, value }) => (
+          <div class="flex flex-col-reverse">
+            <dt class="text-xs text-muted">{label}</dt>
+            <dd class="m-0 font-serif text-lg leading-[1.2] font-semibold">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {preview.record && (
+      <div class="mt-3">
+        <div class="flex h-2 gap-[2px] overflow-hidden rounded-full">
+          <span class="bg-gh-4" style={`flex:${preview.record.win}`} />
+          <span class="bg-gh-2" style={`flex:${preview.record.draw}`} />
+          <span class="bg-border" style={`flex:${preview.record.loss}`} />
+        </div>
+        <p class="mt-1 mb-0 text-xs text-muted">
+          {preview.record.win} won, {preview.record.draw} drawn,{" "}
+          {preview.record.loss} lost
+        </p>
+      </div>
+    )}
+    {preview.code && (
+      <ul class="mt-2 mb-0 list-none p-0 font-mono text-xs leading-[1.7] wrap-anywhere">
+        {preview.code.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    )}
+  </template>
+))}
+
+<div
+  id="link-preview"
+  class="link-preview fixed z-30 w-[19rem] max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-bg p-4 font-sans text-[0.875rem] leading-[1.5] text-text shadow-[0_10px_30px_rgba(0,0,0,0.14)] print:hidden"
+  role="tooltip"
+  hidden
+></div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .link-preview {
+      transition:
+        opacity 0.15s ease-out,
+        translate 0.15s ease-out;
+    }
+
+    @starting-style {
+      .link-preview {
+        opacity: 0;
+        translate: 0 4px;
+      }
+    }
+  }
+</style>
+
+<script>
+  const card = document.querySelector<HTMLElement>("#link-preview");
+  const templates = new Map(
+    [
+      ...document.querySelectorAll<HTMLTemplateElement>(
+        "template[data-preview-for]",
+      ),
+    ].map((template) => [template.dataset.previewFor, template]),
+  );
+
+  if (card) {
+    const OPEN_DELAY = 120;
+    const CLOSE_DELAY = 120;
+    const EDGE = 8;
+    let current: HTMLAnchorElement | undefined;
+    let timer: number | undefined;
+    let openedAt = 0;
+
+    const linkTop = (link: HTMLAnchorElement) =>
+      link.getBoundingClientRect().top;
+
+    const findLink = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.closest("[data-no-preview]")) return;
+      return templates.has(link.getAttribute("href") ?? "") ? link : undefined;
+    };
+
+    const close = () => {
+      clearTimeout(timer);
+      current?.removeAttribute("aria-describedby");
+      current = undefined;
+      card.hidden = true;
+    };
+
+    const open = (link: HTMLAnchorElement) => {
+      if (link === current) return;
+      close();
+      const template = templates.get(link.getAttribute("href") ?? "");
+      if (!template) return;
+      current = link;
+      link.setAttribute("aria-describedby", card.id);
+      card.replaceChildren(template.content.cloneNode(true));
+      card.hidden = false;
+      openedAt = linkTop(link);
+
+      // Above the link when there is room, otherwise below it.
+      const bounds = link.getClientRects()[0] ?? link.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = card;
+      const left = Math.min(bounds.left, window.innerWidth - width - EDGE);
+      const above = bounds.top - height - EDGE;
+      card.style.left = `${Math.max(EDGE, left)}px`;
+      card.style.top = `${above >= EDGE ? above : bounds.bottom + EDGE}px`;
+    };
+
+    const schedule = (action: () => void, delay: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(action, delay);
+    };
+
+    // Touch has no hover, so a tap goes straight to the link.
+    document.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "mouse") return;
+      if (event.target instanceof Node && card.contains(event.target)) {
+        clearTimeout(timer);
+        return;
+      }
+      const link = findLink(event.target);
+      if (link) schedule(() => open(link), OPEN_DELAY);
+      else schedule(close, CLOSE_DELAY);
+    });
+    document.documentElement.addEventListener("pointerleave", () =>
+      schedule(close, CLOSE_DELAY),
+    );
+
+    document.addEventListener("focusin", (event) => {
+      const link = findLink(event.target);
+      if (link?.matches(":focus-visible")) open(link);
+    });
+    document.addEventListener("focusout", close);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+    // A late scroll event can arrive after the card opens, so check for movement.
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (current && Math.abs(linkTop(current) - openedAt) > 1) close();
+      },
+      { passive: true },
+    );
+  }
+</script>

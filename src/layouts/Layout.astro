@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
+import LinkPreviews from "../components/LinkPreviews.astro";
 import Topbar from "../components/Topbar.astro";
 import alloFont from "allo-font/fonts/webfonts/AlloVariable.woff2?url";
 
@@ -92,5 +93,6 @@ const ogImageAlt =
         <slot />
       </div>
     </main>
+    <LinkPreviews />
   </body>
 </html>

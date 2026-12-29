@@ -9,7 +9,10 @@ interface Props {
 const { project } = Astro.props;
 ---
 
-<article class="project-card group relative border-b border-border py-9 last:border-b-0">
+<article
+  class="project-card group relative border-b border-border py-9 last:border-b-0"
+  data-no-preview
+>
   <hgroup>
     <h2 class="font-serif text-[clamp(1.9rem,5vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.025em]">
       <a
